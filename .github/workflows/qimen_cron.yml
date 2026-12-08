@@ -24,12 +24,20 @@ jobs:
 
       - name: Install dependencies
         run: |
+          python -m pip install --upgrade pip
           pip install requests pillow
 
       - name: Run Qimen Cron Worker
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CRON_CHAT_ID: ${{ secrets.CRON_CHAT_ID }}
-          FIREBASE_URL: ${{ secrets.FIREBASE_URL }}
+          FIREBASE_URL: ${{ secrets.FIREBASE_URL || 'https://constellation-e9fcd-default-rtdb.europe-west1.firebasedatabase.app/qimen_cron_tasks.json' }}
         run: |
           python qimen_cron_worker.py --once
+
+      - name: Run Auto Signals Cron (Geng / Jia / Decades)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CRON_CHAT_ID: ${{ secrets.CRON_CHAT_ID }}
+        run: |
+          python qimen_auto_signals.py --once
